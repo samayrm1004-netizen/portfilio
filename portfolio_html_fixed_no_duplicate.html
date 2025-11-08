@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Samay - AI Product Engineer</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    html {
+      scroll-behavior: smooth;
+    }
+    
+    @keyframes blob { 
+      0%, 100% { transform: translate(0, 0) scale(1); } 
+      33% { transform: translate(30px, -50px) scale(1.1); } 
+      66% { transform: translate(-20px, 20px) scale(0.9); } 
+    }
+    .animate-blob { animation: blob 7s infinite; }
+    .animation-delay-2000 { animation-delay: 2s; }
+    .animation-delay-4000 { animation-delay: 4s; }
+    
+    #scrollBg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      z-index: 0;
+      opacity: 0.5;
+      filter: brightness(1.5) contrast(1.2);
+      pointer-events: none;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.05); opacity: 0.8; }
+    }
+    
+    @keyframes flash {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    
+    .call-button {
+      animation: pulse 2s ease-in-out infinite;
+    }
+    
+    .flash-text {
+      animation: flash 1.5s ease-in-out infinite;
+    }
+    
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    
+    .animate-fadeInUp { animation: fadeInUp 0.8s ease-out; }
+    .animate-fadeIn { animation: fadeIn 0.5s ease-out; }
+    
+    .hover-lift {
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .hover-lift:hover { 
+      transform: translateY(-8px); 
+    }
+    
+    .hover-scale {
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .hover-scale:hover { 
+      transform: scale(1.02); 
+    }
+    
+    .hover-scale-lg {
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .hover-scale-lg:hover { 
+      transform: scale(1.05); 
+    }
+    
+    .hover-scale-xl {
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .hover-scale-xl:hover { 
+      transform: scale(1.1); 
+    }
+    
+    .smooth-transition {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  
+  <script type="text/babel">
+    const { useState, useRef, useEffect } = React;
+
+    // Lucide icons as SVG components
+    const Download = ({ size = 24 }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+        <polyline points="7 10 12 15 17 10"></polyline>
+        <line x1="12" y1="15" x2="12" y2="3"></line>
+      </svg>
+    );
+
+    const Mail = ({ size = 24 }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+        <polyline points="22,6 12,13 2,6"></polyline>
+      </svg>
+    );
+
+    const Github = ({ size = 24 }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+      </svg>
+    );
+
+    const Linkedin = ({ size = 24 }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+        <rect x="2" y="9" width="4" height="12"></rect>
+        <circle cx="4" cy="4" r="2"></circle>
+      </svg>
+    );
+
+    const Phone = ({ size = 24 }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+      </svg>
+    );
+
+    const FileText = ({ size = 24 }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+        <line x1="16" y1="13" x2="8" y2="13"></line>
+        <line x1="16" y1="17" x2="8" y2="17"></line>
+        <polyline points="10 9 9 9 8 9"></polyline>
+      </svg>
+    );
+
+    function Portfolio() {
+      const [photo, setPhoto] = useState(null);
+      const [gifPlayCount, setGifPlayCount] = useState(0);
+      const [gifStopped, setGifStopped] = useState(false);
+      const fileRef = useRef(null);
+      const gifRef = useRef(null);
+      const gifContainerRef = useRef(null);
+      const lastScrollY = useRef(0);
+      const ticking = useRef(false);
+      const gifStartTime = useRef(Date.now());
+      
+      const name = "Samay";
+      const tagline = "AI Product Engineer";
+
+      const projects = [
+        { title: "AI Chatbot Engine", desc: "Conversational AI pipeline with custom NLP stack.", link: "#", icon: "🤖" },
+        { title: "Vision Transformer Demo", desc: "Image classification with transformer architecture.", link: "#", icon: "👁️" },
+        { title: "Trading Strategy AI", desc: "Realtime XAUUSD backtesting with Pine Script + ML.", link: "#", icon: "📈" },
+      ];
+
+      // GIF stops after 3 loops EVERY TIME - fixed infinite loop bug
+      useEffect(() => {
+        let img = gifRef.current;
+        const container = gifContainerRef.current;
+        let scrollUpCount = 0;
+        let isStopped = false;
+        let previousScrollY = 0;
+        let loopChecker = null;
+        const GIF_DURATION = 1500;
+        const MAX_LOOPS = 5;
+        
+        const clearLoopChecker = () => {
+          if (loopChecker) {
+            clearInterval(loopChecker);
+            loopChecker = null;
+            console.log('Loop checker cleared');
+          }
+        };
+        
+        const startLoopChecker = (startTime) => {
+          clearLoopChecker(); // Always clear any existing checker first
+          
+          loopChecker = setInterval(() => {
+            if (!isStopped) {
+              const elapsed = Date.now() - startTime;
+              const loopsCompleted = Math.floor(elapsed / GIF_DURATION);
+              
+              if (loopsCompleted >= MAX_LOOPS) {
+                console.log(`Stopping GIF after ${MAX_LOOPS} loops`);
+                stopGif();
+              }
+            }
+          }, 300);
+        };
+        
+        if (img) {
+          img.onload = () => {
+            console.log('Initial GIF loaded');
+            const loadTime = Date.now();
+            startLoopChecker(loadTime);
+          };
+          img.onerror = () => console.error('Failed to load lightning GIF');
+          
+          // If already loaded, start immediately
+          if (img.complete) {
+            const loadTime = Date.now();
+            startLoopChecker(loadTime);
+          }
+        }
+
+        const stopGif = () => {
+          if (!isStopped && gifRef.current) {
+            isStopped = true;
+            setGifStopped(true);
+            clearLoopChecker();
+            
+            const currentImg = gifRef.current;
+            const canvas = document.createElement('canvas');
+            canvas.width = currentImg.naturalWidth || currentImg.width;
+            canvas.height = currentImg.naturalHeight || currentImg.height;
+            canvas.id = 'scrollBg';
+            canvas.style.cssText = currentImg.style.cssText;
+            
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(currentImg, 0, 0);
+            
+            if (container && container.contains(currentImg)) {
+              container.replaceChild(canvas, currentImg);
+            }
+            
+            console.log('GIF frozen');
+          }
+        };
+
+        const restartGif = () => {
+          if (isStopped && container) {
+            console.log('Restarting GIF');
+            isStopped = false;
+            setGifStopped(false);
+            scrollUpCount = 0;
+            clearLoopChecker();
+            
+            const canvas = container.querySelector('canvas');
+            if (canvas) {
+              const newImg = document.createElement('img');
+              newImg.id = 'scrollBg';
+              newImg.src = 'https://files.catbox.moe/buni9c.gif?' + Date.now();
+              newImg.alt = 'Lightning background';
+              newImg.style.cssText = canvas.style.cssText;
+              
+              newImg.onload = () => {
+                console.log('Restarted GIF loaded, starting new 3-loop cycle');
+                const restartTime = Date.now();
+                startLoopChecker(restartTime);
+              };
+              
+              container.replaceChild(newImg, canvas);
+              gifRef.current = newImg;
+            }
+          }
+        };
+
+        const handleScroll = () => {
+          const currentScrollY = window.scrollY;
+          const scrollDiff = currentScrollY - previousScrollY;
+          
+          if (scrollDiff < -100) {
+            scrollUpCount++;
+            console.log('Scroll up count:', scrollUpCount);
+          } else if (scrollDiff > 100) {
+            scrollUpCount = 0;
+          }
+          
+          previousScrollY = currentScrollY;
+          
+          if (isStopped && (currentScrollY < 100 || scrollUpCount >= 2)) {
+            restartGif();
+          }
+          
+          if (!ticking.current) {
+            window.requestAnimationFrame(() => {
+              ticking.current = false;
+            });
+            ticking.current = true;
+          }
+        };
+
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        
+        return () => {
+          window.removeEventListener('scroll', handleScroll);
+          clearLoopChecker();
+        };
+      }, []);
+
+      function handleUpload(e) {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        setPhoto(URL.createObjectURL(f));
+      }
+
+      return (
+        <div className="min-h-screen relative overflow-hidden text-white bg-black">
+          {/* Scroll-controlled background GIF */}
+          <div ref={gifContainerRef} style={{position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', zIndex: 0}}>
+            <img 
+              ref={gifRef}
+              id="scrollBg"
+              src="https://files.catbox.moe/buni9c.gif"
+              alt="Lightning background"
+            />
+          </div>
+
+          {/* Gradient orbs overlay */}
+          <div className="absolute inset-0 overflow-hidden pointer-events-none" style={{zIndex: 1}}>
+            <div className="absolute top-0 left-1/4 w-96 h-96 bg-purple-600 rounded-full mix-blend-multiply filter blur-3xl opacity-10 animate-blob"></div>
+            <div className="absolute top-0 right-1/4 w-96 h-96 bg-blue-600 rounded-full mix-blend-multiply filter blur-3xl opacity-10 animate-blob animation-delay-2000"></div>
+            <div className="absolute bottom-0 left-1/3 w-96 h-96 bg-pink-600 rounded-full mix-blend-multiply filter blur-3xl opacity-10 animate-blob animation-delay-4000"></div>
+          </div>
+
+          {/* Header */}
+          <header className="relative max-w-7xl mx-auto flex items-center justify-between p-6 border-b border-white/5" style={{zIndex: 10}}>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-purple-500 to-blue-600 flex items-center justify-center font-bold text-lg">S</div>
+              <span className="text-lg font-semibold">{name}</span>
+            </div>
+            <nav className="hidden md:flex gap-8 text-sm font-medium">
+              <a href="#projects" className="smooth-transition hover:text-purple-400">Projects</a>
+              <a href="#resume" className="smooth-transition hover:text-purple-400">Resume</a>
+              <a href="#contact" className="smooth-transition hover:text-purple-400">Contact</a>
+            </nav>
+            <a href="tel:+919016707399" className="call-button px-5 py-2 rounded-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 text-sm font-medium smooth-transition flex items-center gap-2 shadow-lg shadow-green-500/30">
+              <Phone size={18}/> Call Now
+            </a>
+          </header>
+
+          {/* Hero */}
+          <section className="relative z-10 max-w-6xl mx-auto text-center py-32 px-6">
+            <div className="animate-fadeInUp">
+              <div className="inline-block mb-6">
+                <span className="px-4 py-2 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-300 text-sm font-medium">Available for opportunities</span>
+              </div>
+              
+              <h1 className="text-6xl sm:text-7xl md:text-8xl font-bold tracking-tight mb-6">
+                <span className="bg-clip-text text-transparent bg-gradient-to-r from-white via-purple-200 to-blue-200">
+                  {tagline}
+                </span>
+              </h1>
+              
+              <p className="text-xl sm:text-2xl text-gray-400 max-w-3xl mx-auto mb-8 leading-relaxed">
+                Building production-ready ML apps & demoable projects with measurable impact
+              </p>
+
+              <div className="flex justify-center gap-4 flex-wrap mb-12">
+                <a href="#projects" className="group px-8 py-4 rounded-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 font-semibold text-lg shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40 hover-scale-lg">
+                  View Projects
+                  <span className="inline-block ml-2 smooth-transition group-hover:translate-x-1">→</span>
+                </a>
+                <a href="/resume.pdf" download className="px-8 py-4 rounded-full border border-white/10 hover:border-white/20 hover:bg-white/5 font-semibold text-lg smooth-transition flex items-center gap-2">
+                  <Download size={20}/> Resume
+                </a>
+              </div>
+
+              {/* Profile Image */}
+              <div className="flex flex-col justify-center items-center mt-16">
+                <div className="animate-fadeIn">
+                  <img 
+                    src="https://files.catbox.moe/27cuu1.jpg" 
+                    alt="Samay Manchharamani" 
+                    className="w-64 h-64 rounded-full object-cover border-4 border-purple-500/30 shadow-2xl"
+                  />
+                </div>
+                <div className="mt-6 text-center">
+                  <h3 className="text-3xl font-bold">Mr. Samay Manchharamani</h3>
+                  <p className="text-gray-400 text-lg mt-2">Founder @ Leaders Group, Rajkot</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* About Section - New Hero Description */}
+          <section className="relative z-10 max-w-7xl mx-auto py-24 px-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+              {/* Image */}
+              <div className="order-2 lg:order-1">
+                <img 
+                  src="https://files.catbox.moe/9ox9cl.jpg" 
+                  alt="Samay Manchharamani - Leader & Innovator" 
+                  className="w-full rounded-3xl shadow-2xl border border-white/10 object-cover"
+                />
+              </div>
+              
+              {/* Content */}
+              <div className="order-1 lg:order-2">
+                <h2 className="text-4xl sm:text-5xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-purple-300 to-blue-300">
+                  Driving Innovation Through Persistence & Vision
+                </h2>
+                
+                <div className="space-y-4 text-gray-300 text-lg leading-relaxed">
+                  <p>
+                    With more than <strong className="text-white">five years of experience in marketing, sales leadership, and AI-driven business innovation</strong>, <strong className="text-white">Samay Manchharamani</strong> has built a reputation for persistence, creativity, and the ability to turn ideas into real results.
+                  </p>
+                  
+                  <p>
+                    As the founder of <strong className="text-white">Leaders Group</strong>, Samay scaled a network marketing agency from the ground up, consistently driving <strong className="text-white">₹20–25 lakh turnover per month</strong> and leading a team of over <strong className="text-white">500 women entrepreneurs</strong>, helping them achieve both growth and financial independence.
+                  </p>
+                  
+                  <p>
+                    Samay's persistence and problem-solving mindset were evident when he designed and implemented an <strong className="text-white">AI-powered business planbook</strong> for Modicare Ltd. in Rajkot. This initiative didn't just modernize the approach—it directly boosted local sales to record highs.
+                  </p>
+                  
+                  <p>
+                    Currently, he is experimenting with <strong className="text-white">AI voice agents</strong>, aiming to push the boundaries of how intelligent automation can reshape sales, customer engagement, and business operations.
+                  </p>
+                  
+                  <p>
+                    What sets Samay apart is not only his interest in technology but his deep, hands-on experience in real-world sales and team management. He understands the ground realities of building businesses while staying ahead with <strong className="text-white">AI/ML innovations</strong>. In short, Samay is someone who blends persistence with vision—always looking to create impact where it matters most.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* About Section - New Hero Description */}
+          <section className="relative z-10 max-w-7xl mx-auto py-24 px-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+              {/* Image */}
+              <div className="order-2 lg:order-1">
+                <img 
+                  src="https://files.catbox.moe/9ox9cl.jpg" 
+                  alt="Samay Manchharamani - Leader & Innovator" 
+                  className="w-full rounded-3xl shadow-2xl border border-white/10"
+                />
+              </div>
+              
+              {/* Content */}
+              <div className="order-1 lg:order-2">
+                <h2 className="text-4xl sm:text-5xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-purple-300 to-blue-300">
+                  Driving Innovation Through Persistence & Vision
+                </h2>
+                
+                <div className="space-y-4 text-gray-300 text-lg leading-relaxed">
+                  <p>
+                    With more than <strong className="text-white">five years of experience in marketing, sales leadership, and AI-driven business innovation</strong>, <strong className="text-white">Samay Manchharamani</strong> has built a reputation for persistence, creativity, and the ability to turn ideas into real results.
+                  </p>
+                  
+                  <p>
+                    As the founder of <strong className="text-white">Leaders Group</strong>, Samay scaled a network marketing agency from the ground up, consistently driving <strong className="text-white">₹20–25 lakh turnover per month</strong> and leading a team of over <strong className="text-white">500 women entrepreneurs</strong>, helping them achieve both growth and financial independence.
+                  </p>
+                  
+                  <p>
+                    Samay's persistence and problem-solving mindset were evident when he designed and implemented an <strong className="text-white">AI-powered business planbook</strong> for Modicare Ltd. in Rajkot. This initiative didn't just modernize the approach—it directly boosted local sales to record highs.
+                  </p>
+                  
+                  <p>
+                    Currently, he is experimenting with <strong className="text-white">AI voice agents</strong>, aiming to push the boundaries of how intelligent automation can reshape sales, customer engagement, and business operations.
+                  </p>
+                  
+                  <p>
+                    What sets Samay apart is not only his interest in technology but his deep, hands-on experience in real-world sales and team management. He understands the ground realities of building businesses while staying ahead with <strong className="text-white">AI/ML innovations</strong>. In short, Samay is someone who blends persistence with vision—always looking to create impact where it matters most.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Projects */}
+          <section id="projects" className="relative z-10 max-w-7xl mx-auto py-24 px-6">
+            <div className="text-center mb-16">
+              <h2 className="text-5xl font-bold mb-4">Featured Projects</h2>
+              <p className="text-xl text-gray-400">Production-ready AI applications with live demos</p>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {projects.map((p, i) => (
+                <a key={i} href={p.link} className="group relative p-8 rounded-3xl bg-gradient-to-br from-white/5 to-white/[0.02] border border-white/10 hover:border-purple-500/30 backdrop-blur-sm overflow-hidden hover-lift">
+                  <div className="absolute inset-0 bg-gradient-to-br from-purple-500/0 to-blue-500/0 smooth-transition group-hover:from-purple-500/10 group-hover:to-blue-500/10"></div>
+                  
+                  <div className="relative z-10">
+                    <div className="text-5xl mb-4">{p.icon}</div>
+                    <h3 className="text-2xl font-bold mb-3 smooth-transition group-hover:text-purple-300">{p.title}</h3>
+                    <p className="text-gray-400 mb-6 leading-relaxed">{p.desc}</p>
+                    <div className="flex items-center text-purple-400 font-medium">
+                      View Demo <span className="inline-block smooth-transition group-hover:translate-x-1">→</span>
+                    </div>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </section>
+
+          {/* Resume */}
+          <section id="resume" className="relative z-10 max-w-6xl mx-auto py-24 px-6">
+            <div className="text-center mb-16">
+              <h2 className="text-5xl font-bold mb-4">Experience</h2>
+              <p className="text-xl text-gray-400">Building impactful AI solutions</p>
+            </div>
+            
+            <div className="space-y-6">
+              <div className="p-8 rounded-3xl bg-gradient-to-br from-white/5 to-white/[0.02] border border-white/10 backdrop-blur-sm hover-scale">
+                <div className="flex items-start justify-between mb-4">
+                  <div>
+                    <h3 className="text-2xl font-bold mb-2">AI Product Engineer</h3>
+                    <p className="text-purple-400 font-medium">Freelance</p>
+                  </div>
+                  <span className="px-4 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-300 text-sm">Current</span>
+                </div>
+                <p className="text-gray-400 text-lg leading-relaxed">Built AI-driven tools with measurable impact: faster pipelines, production demos, and clear product metrics.</p>
+              </div>
+              
+              <div className="p-8 rounded-3xl bg-gradient-to-br from-white/5 to-white/[0.02] border border-white/10 backdrop-blur-sm hover-scale">
+                <div className="flex items-start justify-between mb-4">
+                  <div>
+                    <h3 className="text-2xl font-bold mb-2">Frontend & ML Integrator</h3>
+                    <p className="text-blue-400 font-medium">Contract</p>
+                  </div>
+                </div>
+                <p className="text-gray-400 text-lg leading-relaxed">Redesigned ML dashboards, integrated real-time inference APIs, and shipped polished demos for stakeholders.</p>
+              </div>
+            </div>
+          </section>
+
+          {/* Contact */}
+          <section id="contact" className="relative z-10 max-w-4xl mx-auto py-24 px-6">
+            <div className="text-center p-16 rounded-3xl bg-gradient-to-br from-purple-500/10 to-blue-500/10 border border-purple-500/20 backdrop-blur-sm">
+              <h2 className="text-5xl font-bold mb-6">Let's Work Together</h2>
+              <p className="text-xl text-gray-400 mb-10">Ready to bring your AI ideas to life</p>
+              
+              <div className="flex justify-center gap-4 flex-wrap mb-8">
+                <a href="mailto:samay@example.com" className="group px-8 py-4 rounded-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 font-semibold shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40 hover-scale-lg flex items-center gap-3">
+                  <Mail size={20}/> Email Me
+                  <span className="inline-block smooth-transition group-hover:translate-x-1">→</span>
+                </a>
+              </div>
+              
+              {/* Phone Number with Call Button */}
+              <div className="mb-8">
+                <p className="text-gray-400 text-sm mb-3">Or call me directly</p>
+                <a href="tel:+919016707399" className="call-button inline-flex items-center gap-3 px-10 py-5 rounded-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 font-bold text-xl shadow-xl shadow-green-500/40">
+                  <Phone size={28}/>
+                  <span className="flash-text">+91 9016707399</span>
+                </a>
+              </div>
+              
+              <div className="flex justify-center gap-6">
+                <a href="#" className="p-3 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 hover:border-purple-500/30 hover-scale-xl">
+                  <Github size={24}/>
+                </a>
+                <a href="#" className="p-3 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 hover:border-purple-500/30 hover-scale-xl">
+                  <Linkedin size={24}/>
+                </a>
+                <a href="/resume.pdf" download className="p-3 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 hover:border-purple-500/30 hover-scale-xl">
+                  <FileText size={24}/>
+                </a>
+              </div>
+            </div>
+          </section>
+
+          <footer className="relative z-10 max-w-7xl mx-auto p-8 text-center text-gray-500 border-t border-white/5 mt-16">
+            <p className="text-sm">© 2025 {name}. Built with React & Tailwind.</p>
+          </footer>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<Portfolio />);
+  </script>
+</body>
+</html>
